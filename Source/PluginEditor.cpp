@@ -102,9 +102,8 @@ WinRARCompressorAudioProcessorEditor::WinRARCompressorAudioProcessorEditor (WinR
     presetList.setModel (this);
     presetList.setRowHeight (29);
     presetList.setOutlineThickness (2);
-    // Viewport/scroll bar read these at construction (before our LookAndFeel), so set explicitly.
+    // Viewport reads the thickness at construction (before our LookAndFeel), so set it explicitly.
     presetList.getViewport()->setScrollBarThickness (lnf.getDefaultScrollbarWidth());
-    presetList.getVerticalScrollBar().setButtonVisibility (true);
     presetList.setBounds (rect (L::presetList));
     content.addAndMakeVisible (presetList);
     saveButton.setButtonText (u8 ("Сохранить"));
