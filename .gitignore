@@ -1,0 +1,5 @@
+build/
+build-dsp/
+build-win/
+.claude/
+__pycache__/

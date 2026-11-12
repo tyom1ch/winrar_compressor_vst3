@@ -1,0 +1,49 @@
+name: Build Windows VST3
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (MSVC, x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build VST3 + Standalone (Release)
+        run: cmake --build build --config Release --target WinRARCompressor_VST3 WinRARCompressor_Standalone -j 2
+
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winrar-compressor-vst3-windows
+          path: build/WinRARCompressor_artefacts/Release/VST3/**
+
+      - name: Upload Standalone artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winrar-compressor-standalone-windows
+          path: build/WinRARCompressor_artefacts/Release/Standalone/**
+
+  dsp-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch JUCE 8.0.15
+        run: git clone --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE.git juce-src
+
+      - name: Build headless checks
+        run: |
+          cmake -S Tests -B build-dsp -DCMAKE_BUILD_TYPE=Release -DJUCE_SOURCE_DIR="$PWD/juce-src"
+          cmake --build build-dsp -j 2
+
+      - name: Run checks
+        run: ctest --test-dir build-dsp --output-on-failure
